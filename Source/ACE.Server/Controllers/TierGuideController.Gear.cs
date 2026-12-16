@@ -220,7 +220,7 @@ namespace ACE.Server.Controllers
             };
         }
 
-        private static string SlotName(ZoneModifiers.SlotMask m)
+        internal static string SlotName(ZoneModifiers.SlotMask m)
         {
             if (m == ZoneModifiers.SlotMask.Any) return "any";
             var parts = new List<string>();
@@ -347,7 +347,7 @@ namespace ACE.Server.Controllers
         // ---- salvage bags -------------------------------------------------------------------------------------------------
 
         /// <summary>What each bag does, in a player's words. The numbers in it are filled from the live settings.</summary>
-        private static readonly Dictionary<uint, string> BagText = new()
+        internal static readonly Dictionary<uint, string> BagText = new()
         {
             { GearEssences.LossWcid, "Removes one random property a bag can change. Never the last one, never a key property." },
             { GearEssences.GainWcid, "Adds one random property. On a weapon it can be a Jinx (see below)." },
@@ -368,9 +368,9 @@ namespace ACE.Server.Controllers
             { GearEssences.SunderingWcid, "Adds a weapon's armor rend (Armor Rend, or Spell Armor Rend on a wand). The only bag that gives one." },
         };
 
-        private static readonly ZcRank[] RankOrder = { ZcRank.Regular, ZcRank.Leader, ZcRank.Boss, ZcRank.None };
+        internal static readonly ZcRank[] RankOrder = { ZcRank.Regular, ZcRank.Leader, ZcRank.Boss, ZcRank.None };
 
-        private static string RankLabel(ZcRank rank) => rank switch
+        internal static string RankLabel(ZcRank rank) => rank switch
         {
             ZcRank.Regular => "Regular monsters",
             ZcRank.Leader => "Leaders",
@@ -381,7 +381,7 @@ namespace ACE.Server.Controllers
         private static string P(double fraction) => fraction > 0 && fraction < 0.001 ? "under 0.1%" : $"{Math.Round(fraction * 100, 1)}%";
 
         /// <summary>A <see cref="BagText"/> line with the tier's live numbers in place of its {placeholders}.</summary>
-        private static string FillBagText(string text, EvaluatedProfile p, int t)
+        internal static string FillBagText(string text, EvaluatedProfile p, int t)
         {
             var (up, down, topIndex) = GearEssences.TemperingSettings(p, t);
             var mad = GearEssences.MadnessScaled(GearEssences.MadnessSettingsFrom(p, t));

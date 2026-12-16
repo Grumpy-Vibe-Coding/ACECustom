@@ -187,7 +187,7 @@ namespace ACE.Server.Controllers
 
         /// <summary>A real monster type for a Bag of Vengeance (the picker and the use endpoint share it): not a targeting
         /// directive like AttackNonSelf, and one the game has a plain name for.</summary>
-        private static bool IsSandboxSpecies(CreatureType c)
+        internal static bool IsSandboxSpecies(CreatureType c)
         {
             if (c == CreatureType.Invalid || (int)c <= 0 || (int)c >= 990 || c.ToString().StartsWith("Attack", StringComparison.Ordinal))
                 return false;   // 998/999 are the AttackAll / AttackNonSelf targeting directives

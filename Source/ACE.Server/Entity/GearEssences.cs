@@ -766,7 +766,7 @@ namespace ACE.Server.Entity
         // -- what an essence can see ---------------------------------------------------------------
 
         /// <summary>Lines no bag touches: every line that uses no slot, and Reinforced (earned and frozen).</summary>
-        private static bool IsProtected(ZoneModifiers.Def def) => !UsesASlot(def) || def.SetsProtection;
+        internal static bool IsProtected(ZoneModifiers.Def def) => !UsesASlot(def) || def.SetsProtection;
 
         /// <summary>An armour / jewelry Chase line (Crit Chance, Max Health Pct, Life on Hit, Cast on Strike): that side's
         /// key property. No common bag adds or removes one (owner 2026-11-28); the value bags still reroll it.</summary>
@@ -1506,9 +1506,11 @@ namespace ACE.Server.Entity
         /// <summary>The tier Default flattened to an EvaluatedProfile - the same table the drop path and
         /// /wsforge read chances, caps and bands from. Like WeaponScalingCommands.TierDefaultProfile, plus the
         /// armour slot rules (CustomModifierSlots) that weapons never need - kept separate so /wsforge is unchanged.</summary>
-        internal static EvaluatedProfile TierDefaultProfile(int tier)
+        internal static EvaluatedProfile TierDefaultProfile(int tier) => TierDefaultProfile(tier, ZoneControlManager.GetAnchoredDefaultProfile(tier));
+
+        /// <summary>The same from a Default already in hand, so a reader that also needs its Stats sees one snapshot (BagCatalog).</summary>
+        internal static EvaluatedProfile TierDefaultProfile(int tier, ZoneVariantProfile def)
         {
-            var def = ZoneControlManager.GetAnchoredDefaultProfile(tier);
             var values = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             if (def?.Stats != null)
                 foreach (var kv in def.Stats)
@@ -1519,13 +1521,13 @@ namespace ACE.Server.Entity
         }
 
         /// <summary>The tier's modifier cap, or int.MaxValue when none is authored (uncapped, as at drop).</summary>
-        private static int CapAt(EvaluatedProfile p, string capStat, int tier)
+        internal static int CapAt(EvaluatedProfile p, string capStat, int tier)
             => p.Has(capStat) ? Math.Max(0, (int)Math.Round(p.GetT(capStat, 0.0, tier), MidpointRounding.AwayFromZero)) : int.MaxValue;
 
         /// <summary>A line or card's loot chance at this tier, 0 when unset (never rolls at drop, never offered here) and 0
         /// when it is not a real number: Math.Clamp passes NaN through and a "chance at or below 0" test does not catch it, so a NaN chance
         /// was offered as a candidate and the weighted pick then had nothing to pick (review 2026-11-28).</summary>
-        private static double ChanceAt(EvaluatedProfile p, string chanceStat, int tier)
+        internal static double ChanceAt(EvaluatedProfile p, string chanceStat, int tier)
         {
             var v = p.GetT(chanceStat, 0.0, tier);
             return double.IsFinite(v) ? Math.Clamp(v, 0.0, 1.0) : 0.0;
